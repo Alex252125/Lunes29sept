@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulario de Pedido - Prueba</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f6ff;
+      padding: 20px;
+    }
+    .card {
+      max-width: 500px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    label { display:block; margin-top: 10px; font-weight: bold; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      margin-top: 15px;
+      background: #d4b483;
+      border: none;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #status { margin-top: 10px; font-size: 14px; color: #444; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Formulario de Pedido</h2>
+    <form id="pedidoForm">
+      <label for="evento">Tipo de evento</label>
+      <input type="text" id="evento" name="evento" required>
+
+      <label for="nombre">Nombre completo</label>
+      <input type="text" id="nombre" name="nombre" required>
+
+      <label for="telefono">No. Celular</label>
+      <input type="text" id="telefono" name="telefono" required>
+
+      <label for="email">Correo electrónico</label>
+      <input type="email" id="email" name="email" required>
+
+      <label for="catalogo">Catálogo</label>
+      <select id="catalogo" name="catalogo" required>
+        <option value="Sahumerios">Sahumerios</option>
+        <option value="Kits para regalos">Kits para regalos</option>
+        <option value="Centros de mesa">Centros de mesa</option>
+        <option value="Arreglos florales">Arreglos florales</option>
+        <option value="Jabones naturales">Jabones naturales</option>
+        <option value="Champú sólido">Champú sólido</option>
+        <option value="Cremas sólidas">Cremas sólidas</option>
+        <option value="Velas de Coco">Velas de Coco</option>
+      </select>
+
+      <label for="fecha">Fecha del evento</label>
+      <input type="date" id="fecha" name="fecha" required>
+
+      <label for="personalizacion">Necesidades de Personalización</label>
+      <textarea id="personalizacion" name="personalizacion"></textarea>
+
+      <button type="submit">Enviar Pedido</button>
+      <div id="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxIrYA5t2HHJEGMFMHVaC2qV3_4g3YMb3Rg1_L4Z8XT0DgXGMY-kInwsJHpMswS75At/exec";
+    const form = document.getElementById('pedidoForm');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = "Enviando...";
+
+      const fd = new FormData(form);
+      try {
+        const resp = await fetch(GAS_URL, {
+          method: "POST",
+          body: fd
+        });
+        const data = await resp.json();
+        if (data.status === "success") {
+          status.textContent = "✅ Pedido enviado con éxito";
+          form.reset();
+        } else {
+          status.textContent = "⚠️ Error: " + data.message;
+        }
+      } catch (err) {
+        status.textContent = "❌ Error de conexión: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
